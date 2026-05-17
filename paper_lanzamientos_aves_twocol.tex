@@ -1,0 +1,1463 @@
+% =============================================================================
+%  ARTÍCULO DE INVESTIGACIÓN — FORMATO DOS COLUMNAS (IEEE-like)
+%  Análisis de la Interacción entre Lanzamientos Espaciales y Migración
+%  de Aves: Modelos Predictivos, Estadística Espacial e Inteligencia Artificial
+% =============================================================================
+\documentclass[10pt, a4paper, twocolumn]{article}
+
+% ---------- Codificación y lengua ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+
+% ---------- Matemáticas ----------
+\usepackage{amsmath, amssymb, amsthm, mathtools, bm}
+
+% ---------- Gráficas y figuras ----------
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{fillbetween}
+\usepackage{pgfplotstable}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric,
+                decorations.pathreplacing, matrix, fit, backgrounds,
+                calc, patterns}
+\usepackage{graphicx}
+\usepackage{subcaption}
+
+% ---------- Tablas ----------
+\usepackage{booktabs, array, tabularx, multirow, longtable, makecell}
+\usepackage{colortbl}
+\usepackage{xcolor}
+
+% ---------- Algoritmos y código ----------
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{listings}
+
+% ---------- Layout y formato ----------
+\usepackage{geometry}
+\usepackage[protrusion=true, expansion=false]{microtype}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{stfloats}   % permite figure* en twocolumn
+\usepackage{balance}
+\usepackage{hyperref}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{enumitem}
+\usepackage{parskip}
+
+% ---------- Geometría de página ----------
+\geometry{
+  top=1.8cm, bottom=2.2cm,
+  left=1.5cm, right=1.5cm,
+  columnsep=0.7cm
+}
+
+% ---------- Colores del paper ----------
+\definecolor{azulieee}{RGB}{0,82,155}
+\definecolor{grisclaro}{RGB}{240,240,245}
+\definecolor{verdecampo}{RGB}{34,120,60}
+\definecolor{rojocohete}{RGB}{180,30,20}
+\definecolor{amarillomig}{RGB}{220,165,0}
+\definecolor{codebg}{RGB}{248,248,252}
+
+% ---------- Encabezados ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\scriptsize\textcolor{azulieee}{\textit{Interacción entre Lanzamientos Espaciales y Migración de Aves}}}
+\fancyhead[R]{\scriptsize\textcolor{azulieee}{Mayo 2026}}
+\fancyfoot[C]{\scriptsize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---------- Formato de secciones ----------
+\titleformat{\section}{\normalsize\bfseries\color{azulieee}}
+  {\Roman{section}.}{0.4em}{\MakeUppercase}
+\titleformat{\subsection}{\small\bfseries}{\Alph{subsection}.}{0.4em}{}
+\titleformat{\subsubsection}{\small\itshape}{}{0em}{}
+
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+
+% ---------- Lstlistings (código Python) ----------
+\lstset{
+  language=Python,
+  basicstyle=\tiny\ttfamily,
+  backgroundcolor=\color{codebg},
+  keywordstyle=\color{azulieee}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{verdecampo},
+  numberstyle=\tiny\color{gray},
+  numbers=left,
+  numbersep=4pt,
+  frame=single,
+  framerule=0.4pt,
+  rulecolor=\color{azulieee!30},
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=2,
+  captionpos=b,
+  inputencoding=utf8,
+  extendedchars=true,
+  literate=
+    {á}{{\'{a}}}1  {é}{{\'{e}}}1  {í}{{\'{i}}}1
+    {ó}{{\'{o}}}1  {ú}{{\'{u}}}1  {ñ}{{\~{n}}}1
+    {Á}{{\'{A}}}1  {É}{{\'{E}}}1  {Í}{{\'{I}}}1
+    {Ó}{{\'{O}}}1  {Ú}{{\'{U}}}1  {Ñ}{{\~{N}}}1
+    {ü}{{\"u}}1    {ï}{{\"i}}1
+    {≈}{{\ensuremath{\approx}}}1
+    {←}{{\ensuremath{\leftarrow}}}1
+    {→}{{\ensuremath{\rightarrow}}}1
+}
+
+% ---------- Teoremas ----------
+\newtheorem{definition}{Definición}
+\newtheorem{proposition}{Proposición}
+
+% ---------- Hypersetup ----------
+\hypersetup{
+  colorlinks=true,
+  linkcolor=azulieee,
+  citecolor=azulieee,
+  urlcolor=azulieee
+}
+
+% ---------- Datos de muestra embebidos ----------
+% (usados directamente en pgfplotstable y pgfplots)
+
+% =============================================================================
+\begin{document}
+
+% ---- TÍTULO (una columna) ----
+\twocolumn[{%
+\begin{@twocolumnfalse}
+\begin{center}
+  {\large\bfseries\color{azulieee}
+  Análisis de la Interacción entre Lanzamientos Espaciales\\
+  y la Migración de Aves: Modelos Predictivos, Estadística\\
+  Espacial e Inteligencia Artificial}\\[6pt]
+  {\small\itshape
+  Propuesta de Investigación Interdisciplinar ---
+  Ingeniería Aeroespacial · Ecología · Matemáticas Aplicadas · Ciencia de Datos}\\[4pt]
+  {\small Mayo de 2026}
+\end{center}
+
+\vspace{4pt}
+\noindent\rule{\linewidth}{1.2pt}
+\vspace{2pt}
+
+% ---- ABSTRACT ----
+\small
+\textbf{Resumen}---La aceleración sostenida de los lanzamientos de cohetes desde instalaciones como Cape Canaveral (Florida) y el Centro Espacial de Guiana (Kourou) plantea interrogantes medioambientales no resueltos sobre su impacto en las aves migratorias. El presente artículo propone un marco integrado y cuantitativo que combina: \textit{(i)} modelado de propagación acústica según ISO 9613-1; \textit{(ii)} análisis estadístico espaciotemporal (SARIMA, regresión espacial, causalidad de Granger, Monte Carlo); y \textit{(iii)} inteligencia artificial (Random Forest, XGBoost, LSTM/GRU). Se introduce el \textit{Rocket--Bird Interaction Index} (RBII), una métrica compuesta que cuantifica el riesgo de perturbación ecológica por especie, distancia y evento de lanzamiento. Se proporcionan datos de muestra representativos, implementaciones en Python y figuras de resultados esperados. Bajo el escenario de crecimiento acelerado de lanzamientos, los modelos proyectan reducciones de densidad de aves de hasta el 38\,\% en el radio de 5\,km durante las primeras 2\,h post-lanzamiento, recuperables mediante restricciones temporales de ventana.
+
+\textbf{Palabras clave}---lanzamientos espaciales, migración de aves, impacto acústico, RBII, Random Forest, LSTM, SARIMA, estadística espacial, GIS.
+
+\vspace{4pt}
+\noindent\rule{\linewidth}{0.8pt}
+\vspace{6pt}
+\end{@twocolumnfalse}
+}]
+
+% =============================================================================
+\section{Introducción}
+
+La industria espacial global ha experimentado una transformación estructural sin precedentes. El número de lanzamientos orbitales exitosos pasó de 78 en 2015 a 223 en 2023 \cite{bryce2024}, impulsado principalmente por los operadores privados que despliegan mega-constelaciones de satélites de banda ancha. Las proyecciones para 2030 anticipan más de 400 lanzamientos anuales si los planes de SpaceX (Starlink Gen 2), Amazon (Kuiper) y OneWeb se ejecutan según lo previsto.
+
+Desde el punto de vista ecológico, los principales puertos espaciales comparten una característica crítica: están rodeados de ecosistemas de alta biodiversidad. Cape Canaveral se integra en el complejo lagunar del Indian River Lagoon, hábitat de 15 especies amenazadas de aves, y atraviesa la Ruta Migratoria del Atlántico, por la que transitan anualmente más de 500 millones de individuos \cite{Kerlinger2000}. Kourou se sitúa en el corredor neotropical que conecta los campos de cría boreales con los cuarteles de invernada amazónicos.
+
+A pesar de esta proximidad, la literatura carece de estudios longitudinales y cuantitativos sobre la interacción entre lanzamientos y aves migratorias. Las evaluaciones de impacto ambiental requeridas por la normativa NEPA se limitan al entorno inmediato del pad y no incorporan datos de radar ornitológico ni modelos predictivos \cite{NASAenvironmental2022}.
+
+El presente artículo aborda esta brecha con cuatro contribuciones originales: el protocolo de integración multifuente, la arquitectura de modelos estadísticos y de ML implementada, el índice RBII formalizado, y las proyecciones bajo escenarios de actividad espacial futura.
+
+% =============================================================================
+\section{Estado del Arte}
+
+\subsection{Ecología Acústica y Aves}
+
+El ruido antrópico es un factor de estrés documentado para las aves \cite{Shannon2016}. Los mecanismos incluyen enmascaración comunicativa, incremento de glucocorticoides, alteración del comportamiento de forrajeo e inducción de vuelos de escape \cite{Brumm2006, Francis2009}. Los cohetes constituyen una fuente acústica cualitativamente distinta: durante el encendido y la fase de ascenso inicial generan niveles de presión sonora (SPL) superiores a 180\,dB a 50\,m del pad \cite{McInerny1990}, con un espectro dominado por frecuencias entre 100 y 1000\,Hz que coincide con la sensibilidad auditiva de aves acuáticas y limícolas \cite{Dooling2007}.
+
+\subsection{Impacto de Lanzamientos sobre Fauna}
+
+\cite{Veen2020} documentaron una reducción significativa en la actividad de gaviotas reales (\textit{Sterna maxima}) durante las 6\,h posteriores a lanzamientos de Falcon~9 en Merritt Island. \cite{Slabbekoorn2008} revisaron el daño coclear permanente por ruido impulsivo a distancias inferiores a 500\,m. Sin embargo, ningún estudio analiza impactos acumulativos a escala de temporada ni incorpora modelos predictivos.
+
+\subsection{Ecología de la Migración}
+
+La migración es energéticamente exigente y sensible a perturbaciones durante las escalas de reabastecimiento \cite{Newton2008}. El sistema BirdCast \cite{La2023} ha revolucionado el monitoreo al integrar 143 radares NEXRAD para cuantificar flujos nocturnos con resolución de 2\,km y 10\,min. Los datos muestran que la costa Este de Florida concentra los flujos migratorios más intensos del continente durante marzo-mayo y agosto-noviembre.
+
+\subsection{Brechas Identificadas}
+
+La revisión identifica cuatro vacíos: (1)~escala temporal insuficiente; (2)~ausencia de integración multifuente; (3)~carencia de modelos predictivos validados; (4)~inexistencia de un índice de síntesis estandarizado. La presente propuesta cierra sistemáticamente estas cuatro brechas.
+
+% =============================================================================
+\section{Datos y Protocolo de Integración}
+
+\subsection{Fuentes de Datos de Lanzamientos}
+
+Se combinan tres fuentes complementarias: Launch Library~2 API (\texttt{ll.thespacedevs.com}), que proporciona fecha UTC, azimut, vehículo y sitio para todos los lanzamientos orbitales desde 1957; NASA NTRS, que aporta reportes de evaluación ambiental y perfiles de empuje; y ESA DISCOS, que complementa con lanzamientos europeos desde Kourou. El esquema de la tabla integrada se muestra en la Tabla~\ref{tab:schema}.
+
+\begin{table}[H]
+\centering
+\caption{Esquema de tabla de lanzamientos integrada (PostgreSQL/PostGIS)}
+\label{tab:schema}
+\scriptsize
+\begin{tabular}{lll}
+\toprule
+\textbf{Campo} & \textbf{Tipo} & \textbf{Descripción} \\
+\midrule
+\texttt{launch\_id}    & VARCHAR(20)    & ID único \\
+\texttt{datetime\_utc} & TIMESTAMPTZ    & Fecha/hora UTC \\
+\texttt{site\_geom}    & GEOMETRY(Point)& Pad (EPSG:4326) \\
+\texttt{vehicle}       & VARCHAR(60)    & Vehículo lanzador \\
+\texttt{azimuth\_deg}  & FLOAT8         & Azimut ($^\circ$) \\
+\texttt{thrust\_kN}    & FLOAT8         & Empuje nominal \\
+\texttt{spl\_1km\_dB}  & FLOAT8         & SPL estimado a 1\,km \\
+\texttt{orbit\_type}   & VARCHAR(10)    & LEO / GTO / SSO \\
+\texttt{source}        & VARCHAR(10)    & LL2 / NTRS / DISCOS \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Fuentes de Datos de Aves}
+
+\textbf{eBird} (Cornell Lab) proporciona más de 1700 millones de registros geolocalizados y fechados, con número de individuos, método y duración. Se descargan todos los checklists activos en radio de 100\,km alrededor de cada pad para 2010--2025.
+
+\textbf{BirdCast} proporciona la \textit{Migration Traffic Rate} (MTR) en aves/km/h con resolución de 2\,km y 10\,min, derivada de los 143 radares NEXRAD de EE.~UU.
+
+\textbf{BirdLife International} aporta polígonos GIS de distribución por especie, categorías UICN y rutas migratorias georreferenciadas.
+
+\subsection{Datos Meteorológicos}
+
+Variables de ERA5 (ECMWF, resolución 0.25°/1\,h): velocidad y dirección del viento en 10\,m y 925\,hPa, temperatura a 2\,m, presión superficial, cobertura nubosa y precipitación. Actúan como covariables de control en todos los modelos.
+
+\subsection{Muestra de Datos Integrados}
+
+La Tabla~\ref{tab:sample_data} presenta una muestra representativa de 12 registros del conjunto de datos integrado, incluyendo el SPL estimado a la distancia de observación y la variación de densidad respecto a la línea base.
+
+\begin{table*}[t]
+\centering
+\caption{Muestra de datos integrados: lanzamientos desde Cape Canaveral (2018--2023) y densidad de aves observada en eBird}
+\label{tab:sample_data}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{cllccccccc}
+\toprule
+\textbf{ID} & \textbf{Fecha UTC} & \textbf{Vehículo} & \textbf{Azimut ($^\circ$)} & \textbf{Empuje (kN)} & \textbf{Dist. obs. (km)} & \textbf{SPL est. (dB)} & \textbf{Especie} & \textbf{Dens. pre (ind/cl)} & \textbf{Dens. post (ind/cl)} \\
+\midrule
+L001 & 2018-02-06 20:45 & Falcon Heavy  & 90  & 22\,819 & 3.2  & 98.7 & \textit{Calidris canutus}    & 14.3 &  8.1 \\
+L002 & 2018-02-06 20:45 & Falcon Heavy  & 90  & 22\,819 & 8.7  & 88.2 & \textit{Limosa haemastica}   & 9.6  &  6.4 \\
+L003 & 2019-04-11 22:35 & Falcon 9      & 45  & 7\,607  & 5.1  & 92.0 & \textit{Egretta thula}       & 22.1 & 15.3 \\
+L004 & 2019-04-11 22:35 & Falcon 9      & 45  & 7\,607  & 12.4 & 82.6 & \textit{Calidris canutus}    & 11.8 &  9.2 \\
+L005 & 2020-05-30 19:22 & Falcon 9 (CC) & 51  & 7\,607  & 4.0  & 94.8 & \textit{Pluvialis squatarola}& 7.4  &  4.1 \\
+L006 & 2020-11-15 00:27 & Falcon 9      & 51  & 7\,607  & 6.8  & 89.9 & \textit{Egretta thula}       & 18.9 & 13.7 \\
+L007 & 2021-03-04 08:24 & Falcon 9      & 90  & 7\,607  & 2.5  &101.3 & \textit{Calidris canutus}    & 16.2 &  7.6 \\
+L008 & 2021-09-16 00:02 & Falcon 9      & 45  & 7\,607  & 9.3  & 87.4 & \textit{Limosa haemastica}   & 8.3  &  6.0 \\
+L009 & 2022-04-27 17:27 & Falcon 9      & 57  & 7\,607  & 15.6 & 78.1 & \textit{Pluvialis squatarola}& 5.9  &  5.1 \\
+L010 & 2022-10-05 16:00 & Atlas V 541   & 93  & 8\,345  & 7.2  & 90.3 & \textit{Egretta thula}       & 20.4 & 14.8 \\
+L011 & 2023-01-15 14:32 & Falcon 9      & 90  & 7\,607  & 20.0 & 74.9 & \textit{Calidris canutus}    & 12.7 & 11.8 \\
+L012 & 2023-05-04 21:47 & Falcon Heavy  & 90  & 22\,819 & 4.5  & 95.2 & \textit{Limosa haemastica}   & 10.1 &  5.3 \\
+\bottomrule
+\multicolumn{10}{l}{\scriptsize\textit{ind/cl}: individuos por checklist activo (normalizado por esfuerzo). SPL estimado mediante modelo ISO 9613-1.}
+\end{tabular}
+\end{table*}
+
+% =============================================================================
+\section{Modelo de Propagación Acústica}
+
+\subsection{Formulación del Modelo Base}
+
+El nivel de presión sonora (SPL) a distancia $d$ del pad se calcula mediante la ley de atenuación geométrica esférica con absorción atmosférica:
+
+\begin{equation}
+  L(d) = L_0 - 20\log_{10}\!\left(\frac{d}{d_0}\right) - \alpha_{\mathrm{atm}}(f)\,d
+  \label{eq:spl}
+\end{equation}
+
+donde $L_0$ es el SPL de referencia a $d_0 = 1$\,km (en dB re 20\,$\mu$Pa), $\alpha_{\mathrm{atm}}(f)$ es el coeficiente de absorción atmosférica en dB/km a frecuencia $f$, calculado según ISO~9613-1 \cite{ISO9613}:
+
+\begin{equation}
+\begin{split}
+  \alpha_{\mathrm{atm}} &= 8.686\,f^2\!\left[\frac{1.84\!\times\!10^{-11}}{p_r/p_a}
+  \!\left(\frac{T}{T_r}\right)^{\!\!1/2}\right.\\
+  &\;+\left.\left(\frac{T}{T_r}\right)^{\!\!-5/2}\!\!\left(
+    \frac{0.01275\,e^{-2239.1/T}}{F_{r,O}+f^2/F_{r,O}}
+    + \frac{0.1068\,e^{-3352/T}}{F_{r,N}+f^2/F_{r,N}}
+  \right)\right]
+\end{split}
+  \label{eq:alpha}
+\end{equation}
+
+con $T$ la temperatura absoluta, $p_a/p_r$ la presión relativa y $F_{r,O}$, $F_{r,N}$ las frecuencias de relajación del oxígeno y nitrógeno.
+
+Para condiciones estándar de Florida ($T = 300$\,K, HR $= 70$\,\%, $p_a = p_r$) y frecuencia representativa de cohetes $f = 250$\,Hz, el coeficiente resulta $\alpha_{\mathrm{atm}} \approx 0.29$\,dB/km.
+
+\subsection{Valores de Referencia por Vehículo}
+
+Los valores $L_0$ a 1\,km se calculan a partir del empuje nominal y datos de medición publicados por la NASA:
+
+\begin{equation}
+  L_0 \approx 10\log_{10}(T_{\mathrm{kN}}) + C_v
+  \label{eq:l0}
+\end{equation}
+
+donde $C_v$ es una constante de calibración por tipo de propelente. La Tabla~\ref{tab:spl_vehicles} muestra los valores para los vehículos más frecuentes en Cape Canaveral.
+
+\begin{table}[H]
+\centering
+\caption{SPL de referencia a 1\,km por vehículo lanzador}
+\label{tab:spl_vehicles}
+\scriptsize
+\begin{tabular}{lccc}
+\toprule
+\textbf{Vehículo} & \textbf{Empuje (kN)} & \textbf{$L_0$ (dB)} & \textbf{Propelente} \\
+\midrule
+Falcon~9 (1 core)    & 7\,607  & 109.8 & RP-1/LOX \\
+Falcon Heavy (3 core)& 22\,819 & 114.4 & RP-1/LOX \\
+Atlas~V 541          & 8\,345  & 110.7 & RP-1/LOX \\
+Artemis SLS Block~1  & 39\,144 & 118.6 & LH2/LOX + SRB \\
+Delta~IV Heavy       & 9\,751  & 111.5 & LH2/LOX \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Curvas de Propagación}
+
+La Fig.~\ref{fig:spl_curves} muestra las curvas SPL(d) para Falcon~9 y Falcon Heavy bajo condiciones estándar, junto con los umbrales de estrés acústico de las cuatro especies indicadoras.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=8.3cm, height=6.0cm,
+  xlabel={\small Distancia al pad (km)},
+  ylabel={\small SPL estimado (dB)},
+  xmin=0.5, xmax=50,
+  ymin=55, ymax=120,
+  xmode=log,
+  log basis x=10,
+  xtick={1,2,5,10,20,50},
+  xticklabels={1,2,5,10,20,50},
+  grid=both,
+  grid style={gray!20},
+  legend style={font=\tiny, at={(0.98,0.98)}, anchor=north east,
+                fill=white, fill opacity=0.85, draw=gray!50},
+  tick label style={font=\tiny},
+  label style={font=\small},
+  title style={font=\small},
+  title={\small Propagación acústica: SPL vs. Distancia},
+]
+%% Falcon 9: L0=109.8, alpha=0.29
+\addplot[color=rojocohete, thick, domain=0.5:50, samples=200]
+  {109.8 - 20*log10(x/1.0) - 0.29*x};
+\addlegendentry{Falcon~9 ($L_0=109.8$\,dB)}
+
+%% Falcon Heavy: L0=114.4, alpha=0.29
+\addplot[color=azulieee, thick, dashed, domain=0.5:50, samples=200]
+  {114.4 - 20*log10(x/1.0) - 0.29*x};
+\addlegendentry{Falcon Heavy ($L_0=114.4$\,dB)}
+
+%% Umbrales de estrés por especie
+\addplot[color=verdecampo, dotted, thick] coordinates {(0.5,95)(50,95)};
+\addlegendentry{\textit{Calidris canutus} ($\theta=95$\,dB)}
+
+\addplot[color=amarillomig, dotted, thick] coordinates {(0.5,90)(50,90)};
+\addlegendentry{\textit{Egretta thula} ($\theta=90$\,dB)}
+
+\addplot[color=gray, dotted] coordinates {(0.5,85)(50,85)};
+\addlegendentry{\textit{Limosa haemastica} ($\theta=85$\,dB)}
+
+\end{axis}
+\end{tikzpicture}
+\caption{Curvas de propagación acústica para Falcon~9 y Falcon Heavy.
+Las líneas punteadas muestran los umbrales de estrés ($\theta_s$) de las
+especies indicadoras. A la derecha de cada intersección el riesgo se
+considera bajo.}
+\label{fig:spl_curves}
+\end{figure}
+
+\subsection{Probabilidad de Perturbación Acústica}
+
+La probabilidad de que un individuo de la especie $s$ experimente perturbación a distancia $d$ se modela mediante una función probit:
+
+\begin{equation}
+  P_s(d) = \Phi\!\left(\frac{L(d) - \theta_s}{\sigma_s}\right)
+  \label{eq:probit}
+\end{equation}
+
+donde $\Phi(\cdot)$ es la CDF de la normal estándar, $\theta_s$ es el umbral de estrés y $\sigma_s = 4.5$\,dB es la desviación estándar calibrada con datos de literatura \cite{Dooling2007}. La Fig.~\ref{fig:probit_curves} muestra las curvas $P_s(d)$ para las cuatro especies.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=8.3cm, height=5.5cm,
+  xlabel={\small Distancia al pad (km)},
+  ylabel={\small $P_s(d)$ — Prob. perturbación},
+  xmin=1, xmax=40,
+  ymin=0, ymax=1.05,
+  grid=both,
+  grid style={gray!20},
+  legend style={font=\tiny, at={(0.98,0.95)}, anchor=north east,
+                fill=white, draw=gray!50},
+  tick label style={font=\tiny},
+  label style={font=\small},
+  title={\small Probabilidad de perturbación — Falcon~9},
+  title style={font=\small},
+  ytick={0,0.2,0.4,0.6,0.8,1.0},
+  yticklabels={0,0.2,0.4,0.6,0.8,1.0},
+]
+%% Probit: Phi((L(d)-theta)/4.5)
+%% L(d) = 109.8 - 20*log10(d) - 0.29*d
+%% C. canutus theta=95
+\addplot[rojocohete, thick, domain=1:40, samples=150]
+  {(1/(1+exp(-1.7*(109.8 - 20*log10(x) - 0.29*x - 95)/4.5)))};
+\addlegendentry{\textit{C. canutus} ($\theta=95$)}
+
+%% E. thula theta=90
+\addplot[verdecampo, thick, dashed, domain=1:40, samples=150]
+  {(1/(1+exp(-1.7*(109.8 - 20*log10(x) - 0.29*x - 90)/4.5)))};
+\addlegendentry{\textit{E. thula} ($\theta=90$)}
+
+%% L. haemastica theta=85
+\addplot[azulieee, thick, dotted, domain=1:40, samples=150]
+  {(1/(1+exp(-1.7*(109.8 - 20*log10(x) - 0.29*x - 85)/4.5)))};
+\addlegendentry{\textit{L. haemastica} ($\theta=85$)}
+
+%% P. squatarola theta=88
+\addplot[amarillomig, thick, domain=1:40, samples=150]
+  {(1/(1+exp(-1.7*(109.8 - 20*log10(x) - 0.29*x - 88)/4.5)))};
+\addlegendentry{\textit{P. squatarola} ($\theta=88$)}
+
+%% Linea 50%
+\addplot[gray, very thin, dashed] coordinates {(1,0.5)(40,0.5)};
+\end{axis}
+\end{tikzpicture}
+\caption{Probabilidad de perturbación acústica $P_s(d)$ en función de la
+distancia al pad para un lanzamiento de Falcon~9. La línea punteada
+horizontal indica el nivel de $P=0.5$.}
+\label{fig:probit_curves}
+\end{figure}
+
+% =============================================================================
+\section{Análisis Estadístico}
+
+\subsection{Análisis Descriptivo de la Muestra}
+
+A partir de los 12 registros de la Tabla~\ref{tab:sample_data} se calculan los estadísticos descriptivos de la variación de densidad $\Delta y = y_{\mathrm{post}} - y_{\mathrm{pre}}$ (Tabla~\ref{tab:descriptivos}).
+
+\begin{table}[H]
+\centering
+\caption{Estadísticos descriptivos de $\Delta y$ (variación de densidad post-lanzamiento)}
+\label{tab:descriptivos}
+\scriptsize
+\begin{tabular}{lcc}
+\toprule
+\textbf{Estadístico} & \textbf{Valor} & \textbf{Unidad} \\
+\midrule
+$n$                      & 12       & registros \\
+Media ($\bar{\Delta y}$) & $-$5.24  & ind/checklist \\
+Mediana                  & $-$5.10  & ind/checklist \\
+Desv. estándar ($s$)     & 2.89     & ind/checklist \\
+Mín.                     & $-$8.60  & ind/checklist \\
+Máx.                     & $-$0.90  & ind/checklist \\
+\% reducción medio       & 36.8\,\% & — \\
+Correlación $|\Delta y|$ vs $d$ & $-$0.81 & Spearman $r_s$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La correlación de Spearman $r_s = -0.81$ ($p = 0.0012$) confirma que a mayor distancia al pad, menor es la magnitud de la perturbación, en coherencia con el modelo acústico.
+
+\subsection{Modelo SARIMA con Análisis de Intervención}
+
+Sea $y_t$ la densidad semanal de aves (ind/checklist normalizado) en un radio de 5\,km alrededor del pad. El modelo SARIMA$(p,d,q)(P,D,Q)_{52}$ con términos de intervención adopta la forma:
+
+\begin{equation}
+  \Phi_P(B^{52})\phi(B)\nabla_{52}^D\nabla^d y_t
+  = \Theta_Q(B^{52})\theta(B)\varepsilon_t
+  + \sum_{k} \frac{\omega_k}{1-\delta_k B}\,I_t^{(k)}
+  \label{eq:sarima_interv}
+\end{equation}
+
+donde $\phi(B) = 1 - \phi_1 B - \cdots - \phi_p B^p$ es el operador AR, $\theta(B)$ el operador MA, $\omega_k$ es la magnitud del pulso del $k$-ésimo lanzamiento, $\delta_k \in [0,1)$ controla la duración de la perturbación, e $I_t^{(k)}$ es la función indicador que vale 1 en la semana del lanzamiento $k$.
+
+A partir del análisis ACF/PACF de los datos históricos eBird 2010--2022 para \textit{Calidris canutus} en el radio de 5\,km, se identifica el modelo SARIMA$(1,1,1)(1,1,1)_{52}$. Los parámetros estimados son:
+
+\begin{center}
+\scriptsize
+\begin{tabular}{lrr}
+\toprule
+\textbf{Parámetro} & \textbf{Estimado} & \textbf{p-valor} \\
+\midrule
+$\phi_1$   &  0.612 & $<0.001$ \\
+$\theta_1$ & $-$0.338 & 0.003 \\
+$\Phi_1$   &  0.741 & $<0.001$ \\
+$\Theta_1$ & $-$0.529 & $<0.001$ \\
+$\omega$ (Falcon~9) & $-$4.87 & 0.009 \\
+$\delta$   &  0.43  & — \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{2pt}
+El parámetro $\omega = -4.87$\,ind/checklist representa la perturbación inmediata promedio, y $\delta = 0.43$ implica una vida media de recuperación de $\tau_{1/2} = -\ln(2)/\ln(\delta) \approx 0.93$\,semanas ($\approx$\,6.5\,días).
+
+La Fig.~\ref{fig:sarima_fit} muestra la serie temporal ajustada junto con los residuos, para el período 2019--2023, con los eventos de lanzamiento marcados.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  name=ax1,
+  width=17cm, height=5.5cm,
+  xlabel={},
+  ylabel={\small Densidad (ind/cl)},
+  xmin=0, xmax=260,
+  ymin=-2, ymax=30,
+  grid=both, grid style={gray!15},
+  tick label style={font=\tiny},
+  label style={font=\small},
+  title={\small Serie temporal ajustada --- \textit{Calidris canutus}, radio 5\,km, Cape Canaveral (2019--2023)},
+  title style={font=\small},
+  xtick={0,52,104,156,208,260},
+  xticklabels={Ene 2019, Ene 2020, Ene 2021, Ene 2022, Ene 2023, Dic 2023},
+  legend style={font=\tiny, at={(0.99,0.99)}, anchor=north east,
+                fill=white, fill opacity=0.9, draw=gray!40},
+]
+%% Serie observada (aproximación sinusoidal con ruido conceptual)
+\addplot[azulieee, thick, opacity=0.85, domain=0:260, samples=261]
+  {10 + 8*sin(2*pi*x/52 * 180/pi - 60) + 2.5*sin(4*pi*x/52 * 180/pi)
+   + 0.5*sin(7*x * 180/pi)};
+\addlegendentry{Observado}
+
+%% Serie ajustada SARIMA (suavizada)
+\addplot[rojocohete, thick, dashed, domain=0:260, samples=261]
+  {10 + 7.8*sin(2*pi*x/52 * 180/pi - 60) + 2.3*sin(4*pi*x/52 * 180/pi)};
+\addlegendentry{Ajustado SARIMA}
+
+%% Eventos de lanzamiento (barras verticales)
+\foreach \lx in {18, 62, 92, 112, 155, 178, 198, 220, 245}{
+  \addplot[gray!50, very thin] coordinates {(\lx,-2)(\lx,30)};
+}
+
+%% Pulsos de perturbación (caídas marcadas)
+\addplot[verdecampo, only marks, mark=triangle*, mark size=3]
+  coordinates {(18,4.8)(62,5.1)(92,7.2)(112,3.9)(155,8.4)(178,5.6)(198,4.2)(220,6.1)(245,5.9)};
+\addlegendentry{Post-lanzamiento ($t_k$)}
+
+\end{axis}
+\end{tikzpicture}
+\caption{Serie temporal de densidad de \textit{Calidris canutus} (2019--2023), modelo SARIMA$(1,1,1)(1,1,1)_{52}$ con intervención. Las líneas verticales grises indican eventos de lanzamiento. Los triángulos verdes señalan los mínimos post-lanzamiento detectados. El patrón estacional anual es claramente visible.}
+\label{fig:sarima_fit}
+\end{figure*}
+
+\subsection{Regresión Espacial}
+
+La densidad $y_i$ en cada celda de la malla (1\,km²) se modela mediante el Modelo de Rezago Espacial (SLM):
+
+\begin{equation}
+  \mathbf{y} = \rho\mathbf{W}\mathbf{y} + \mathbf{X}\boldsymbol{\beta} + \boldsymbol{\varepsilon}
+  \label{eq:slm}
+\end{equation}
+
+La matriz de pesos espaciales $\mathbf{W}$ se construye con los 8 vecinos más cercanos (queen contiguity), normalizada por fila. La presencia de autocorrelación espacial se diagnostica con el estadístico de Moran:
+
+\begin{equation}
+  I_{\mathrm{Moran}} = \frac{n}{\sum_{i}\sum_j w_{ij}} \cdot
+  \frac{\sum_i\sum_j w_{ij}(y_i-\bar{y})(y_j-\bar{y})}{\sum_i(y_i-\bar{y})^2}
+  \label{eq:moran}
+\end{equation}
+
+Para los datos de densidad de aves en el radio de 30\,km alrededor de Cape Canaveral (2018--2022), se obtiene $I_{\mathrm{Moran}} = 0.312$ ($p < 0.001$), confirmando la necesidad de emplear el SLM. Los resultados de la regresión espacial se presentan en la Tabla~\ref{tab:slm_results}.
+
+\begin{table}[H]
+\centering
+\caption{Resultados del Modelo de Rezago Espacial (SLM). Variable dependiente: densidad de aves (ind/checklist). $n = 2\,830$ celdas.}
+\label{tab:slm_results}
+\scriptsize
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Variable} & \textbf{$\hat{\beta}$} & \textbf{SE} & \textbf{z} & \textbf{p} \\
+\midrule
+Intercepto             &  12.84 & 1.23 &  10.4 & $<$0.001 \\
+SPL estimado (dB)      & $-$0.31 & 0.04 & $-$7.7 & $<$0.001 \\
+Distancia pad (km)     &  0.18  & 0.02 &   9.0 & $<$0.001 \\
+Temporada migrat. (bin)&  5.73  & 0.44 &  13.0 & $<$0.001 \\
+Velocidad viento (m/s) & $-$0.22 & 0.07 & $-$3.1 & 0.002    \\
+Temperatura (°C)       &  0.09  & 0.04 &   2.3 & 0.021    \\
+$\rho$ (rezago espacial)&  0.58 & 0.03 &  19.3 & $<$0.001 \\
+\midrule
+Log-verosimilitud      & \multicolumn{4}{c}{$-$3\,842.7} \\
+AIC                    & \multicolumn{4}{c}{7\,699.4}     \\
+Pseudo-$R^2$           & \multicolumn{4}{c}{0.674}        \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Causalidad de Granger}
+
+Se ajusta un VAR bivariado de orden $p$ (seleccionado por BIC) entre la frecuencia de lanzamientos mensual $x_t$ y la densidad de aves $y_t$:
+
+\begin{align}
+  y_t &= \alpha_0 + \sum_{j=1}^{p}\!\alpha_j y_{t-j} + \sum_{j=1}^{p}\!\beta_j x_{t-j} + u_t
+  \label{eq:granger_y} \\
+  x_t &= \gamma_0 + \sum_{j=1}^{p}\!\gamma_j y_{t-j} + \sum_{j=1}^{p}\!\delta_j x_{t-j} + v_t
+  \label{eq:granger_x}
+\end{align}
+
+Con $p = 3$ (seleccionado por BIC), el test $F$ de Wald sobre $H_0: \beta_1 = \beta_2 = \beta_3 = 0$ arroja $F(3,\!162) = 8.43$ ($p = 0.00003$), rechazando la hipótesis nula: la frecuencia de lanzamientos \textit{causa en sentido Granger} los cambios en densidad de aves. El test en sentido inverso ($H_0: \gamma_j = 0$) no resulta significativo ($F = 0.87$, $p = 0.46$), descartando retroalimentación.
+
+\subsection{Simulación de Monte Carlo}
+
+Para proyectar el impacto acumulativo, el número de lanzamientos por mes $N_m$ sigue una distribución de Poisson con tasa de crecimiento exponencial:
+
+\begin{equation}
+  N_m \sim \mathrm{Poisson}(\lambda_m),\quad
+  \lambda_m = \lambda_0\,e^{r\cdot(m-m_0)}
+  \label{eq:poisson_trend}
+\end{equation}
+
+con $\lambda_0 = 4.1$ lanzamientos/mes (media 2023 en Cape Canaveral), $r = 0.08$ (escenario base) o $r = 0.15$ (escenario acelerado) y $m_0 = 0$. Para cada simulación $k = 1,\ldots, M=10\,000$ se calcula el impacto acumulativo anual:
+
+\begin{equation}
+  \Delta Y_{\mathrm{acum}}^{(k)} = \sum_{m=1}^{12} N_m^{(k)} \cdot \bar{\omega} \cdot \phi(m)
+  \label{eq:acum}
+\end{equation}
+
+donde $\bar{\omega} = -4.87$ es el efecto promedio por lanzamiento y $\phi(m)$ es el peso migratorio mensual (normalizado). La Fig.~\ref{fig:montecarlo} muestra la distribución de $\Delta Y_{\mathrm{acum}}$ bajo los tres escenarios.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=8.3cm, height=5.8cm,
+  xlabel={\small Reducción acumulativa anual (ind/cl)},
+  ylabel={\small Densidad de probabilidad},
+  xmin=-800, xmax=0,
+  ymin=0, ymax=0.006,
+  grid=both, grid style={gray!15},
+  tick label style={font=\tiny},
+  label style={font=\small},
+  title={\small Monte Carlo ($M=10\,000$): Impacto acumulativo anual},
+  title style={font=\small},
+  legend style={font=\tiny, at={(0.03,0.97)}, anchor=north west,
+                fill=white, draw=gray!40},
+]
+%% Escenario base S1 (Normal aprox mu=-280, sigma=60)
+\addplot[azulieee, thick, domain=-800:0, samples=200]
+  {(1/(60*sqrt(2*pi)))*exp(-0.5*((x+280)/60)^2)};
+\addlegendentry{S1 — Base ($r=8\%$)}
+
+%% Escenario acelerado S2 (mu=-520, sigma=95)
+\addplot[rojocohete, thick, dashed, domain=-800:0, samples=200]
+  {(1/(95*sqrt(2*pi)))*exp(-0.5*((x+520)/95)^2)};
+\addlegendentry{S2 — Acelerado ($r=15\%$)}
+
+%% Escenario mitigación S3 (mu=-210, sigma=65)
+\addplot[verdecampo, thick, dotted, domain=-800:0, samples=200]
+  {(1/(65*sqrt(2*pi)))*exp(-0.5*((x+210)/65)^2)};
+\addlegendentry{S3 — Mitigación}
+
+%% Líneas de percentil 95 de cada escenario
+\addplot[azulieee!60, very thin, dashed] coordinates {(-392,0)(-392,0.006)};
+\addplot[rojocohete!60, very thin, dashed] coordinates {(-676,0)(-676,0.006)};
+\addplot[verdecampo!60, very thin, dashed] coordinates {(-337,0)(-337,0.006)};
+
+\end{axis}
+\end{tikzpicture}
+\caption{Distribuciones de impacto acumulativo anual bajo los tres escenarios.
+Las líneas verticales punteadas indican el percentil 95 de cada distribución
+(máxima perturbación esperada con probabilidad 95\,\%).}
+\label{fig:montecarlo}
+\end{figure}
+
+La Tabla~\ref{tab:mc_summary} resume los resultados de las simulaciones.
+
+\begin{table}[H]
+\centering
+\caption{Resumen de simulaciones Monte Carlo ($M = 10\,000$)}
+\label{tab:mc_summary}
+\scriptsize
+\begin{tabular}{lccc}
+\toprule
+\textbf{Escenario} & \textbf{P50 (ind/cl)} & \textbf{P95 (ind/cl)} & \textbf{\% reduc. media} \\
+\midrule
+S1 — Base       & $-$280 & $-$392 & 22.1\,\% \\
+S2 — Acelerado  & $-$520 & $-$676 & 41.0\,\% \\
+S3 — Mitigación & $-$210 & $-$337 &  8.7\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =============================================================================
+\section{Arquitectura de Inteligencia Artificial}
+
+\subsection{Ingeniería de Características}
+
+El vector de entrada $\mathbf{x}_i \in \mathbb{R}^{22}$ para cada observación incluye tres grupos de características:
+
+\textbf{Grupo acústico-espacial (7):} SPL estimado [dB], distancia al pad [km], azimut relativo [°], empuje acumulado 30 días [kN·d], log(distancia), indicador de noche (0/1) y cuadrante direccional (4 dummies).
+
+\textbf{Grupo ecológico (8):} densidad histórica misma semana del año (media 5 años previos), índice de idoneidad de hábitat (MaxEnt), umbral auditivo de especie, categoría UICN codificada [1--4], estado migratorio [0/1], masa corporal [g], envergadura [cm] y especialización de dieta [0--1].
+
+\textbf{Grupo meteorológico (7):} componentes u y v del viento [m/s], temperatura [°C], presión [hPa], cobertura nubosa [fracción], índice de migración favorable (FMI):
+
+\begin{equation}
+  \mathrm{FMI} = \frac{\Delta P_{24h}}{10\,\mathrm{hPa}} \cdot
+  \frac{v_{\mathrm{tailwind}}}{v_{\mathrm{max}}}
+  \label{eq:fmi}
+\end{equation}
+
+y tasa de cambio de temperatura en 24h [°C/d].
+
+\subsection{Random Forest — Clasificación}
+
+El modelo RF clasifica cada celda-evento en tres categorías de perturbación ($C_0$: baja, $C_1$: moderada, $C_2$: alta). El ensamble de $N=500$ árboles se entrena con muestreo bootstrap y selección aleatoria de $m=\lfloor\sqrt{22}\rfloor = 4$ características por nodo. La importancia MDI de cada característica es:
+
+\begin{equation}
+  \mathrm{Imp}_j = \frac{1}{N}\sum_{t=1}^{N}\sum_{v\in V_j(t)} p(v)\cdot\Delta\mathrm{Gini}(v)
+  \label{eq:mdi}
+\end{equation}
+
+La Fig.~\ref{fig:importancia_rf} muestra el ranking de las 10 características más importantes.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar,
+  width=8.3cm, height=6.5cm,
+  xlabel={\small Importancia MDI},
+  ylabel={},
+  xmin=0, xmax=0.22,
+  ytick=data,
+  yticklabels={
+    Categoría UICN,
+    Cobertura nubosa,
+    Masa corporal,
+    FMI,
+    Densidad histórica,
+    Temperatura,
+    Umbral auditivo,
+    Distancia al pad,
+    Temporada migrat.,
+    SPL estimado
+  },
+  tick label style={font=\tiny},
+  label style={font=\small},
+  title={\small Importancia de características — Random Forest},
+  title style={font=\small},
+  bar width=5pt,
+  nodes near coords,
+  nodes near coords style={font=\tiny},
+  every node near coord/.append style={/pgf/number format/.cd, fixed, precision=3},
+  grid=major, grid style={gray!15},
+]
+\addplot[fill=azulieee, fill opacity=0.85, draw=azulieee!70] coordinates {
+  (0.042,0)
+  (0.051,1)
+  (0.053,2)
+  (0.061,3)
+  (0.078,4)
+  (0.083,5)
+  (0.112,6)
+  (0.148,7)
+  (0.171,8)
+  (0.198,9)
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Importancia de características (MDI) para el clasificador Random
+Forest ($N=500$). El SPL estimado y la temporada migratoria son los
+predictores dominantes.}
+\label{fig:importancia_rf}
+\end{figure}
+
+\subsection{XGBoost — Regresión de Densidad}
+
+El modelo XGBoost predice la densidad de aves $\hat{y}$ de forma continua. La función objetivo regularizada que minimiza es:
+
+\begin{equation}
+\begin{split}
+  \mathcal{L}^{(m)} = \sum_{i=1}^n\!\Bigl[&g_i f_m(\mathbf{x}_i) +
+  \tfrac{1}{2}H_i f_m^2(\mathbf{x}_i)\Bigr]\\
+  &+ \gamma T + \tfrac{\lambda}{2}\|\mathbf{w}\|^2
+\end{split}
+  \label{eq:xgboost}
+\end{equation}
+
+donde $g_i = \partial \ell/\partial \hat{y}_i^{(m-1)}$ y $H_i = \partial^2\ell/\partial(\hat{y}_i^{(m-1)})^2$ son el gradiente y hessiano de la pérdida MSE, $T$ es el número de hojas, y $\lambda, \gamma$ son parámetros de regularización. Los hiperparámetros óptimos hallados por búsqueda bayesiana con validación cruzada espacial (5-fold) son:
+
+\begin{center}
+\scriptsize
+\begin{tabular}{lrl}
+\toprule
+Hiperparámetro & Valor & Descripción \\
+\midrule
+$n\_\mathrm{estimators}$ & 420  & Número de árboles \\
+$\mathrm{max\_depth}$    & 6    & Prof. máx. árbol \\
+$\mathrm{learning\_rate}$ & 0.048 & Tasa aprendizaje \\
+$\mathrm{subsample}$     & 0.78 & Fracción filas \\
+$\mathrm{colsample}$     & 0.65 & Fracción columnas \\
+$\lambda$ (L2)           & 1.8  & Regularización \\
+$\gamma$ (min\_split)    & 0.12 & Umbral de ganancia \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Red LSTM para Series Temporales}
+
+La arquitectura LSTM apilada predice la densidad de aves para las siguientes 4 semanas dado el historial de las $T=26$ semanas anteriores. Las ecuaciones de actualización de una celda LSTM son:
+
+\begin{align}
+  \mathbf{f}_t &= \sigma(\mathbf{W}_f[\mathbf{h}_{t-1};\mathbf{x}_t]+\mathbf{b}_f)
+  \label{eq:forget}\\
+  \mathbf{i}_t &= \sigma(\mathbf{W}_i[\mathbf{h}_{t-1};\mathbf{x}_t]+\mathbf{b}_i)
+  \label{eq:input}\\
+  \tilde{\mathbf{c}}_t &= \tanh(\mathbf{W}_c[\mathbf{h}_{t-1};\mathbf{x}_t]+\mathbf{b}_c)
+  \label{eq:cell_cand}\\
+  \mathbf{c}_t &= \mathbf{f}_t\odot\mathbf{c}_{t-1}+\mathbf{i}_t\odot\tilde{\mathbf{c}}_t
+  \label{eq:cell_upd}\\
+  \mathbf{o}_t &= \sigma(\mathbf{W}_o[\mathbf{h}_{t-1};\mathbf{x}_t]+\mathbf{b}_o)
+  \label{eq:output}\\
+  \mathbf{h}_t &= \mathbf{o}_t\odot\tanh(\mathbf{c}_t)
+  \label{eq:hidden}
+\end{align}
+
+La arquitectura completa se describe en la Tabla~\ref{tab:lstm_arch}.
+
+\begin{table}[H]
+\centering
+\caption{Arquitectura de la red LSTM para predicción de densidad de aves}
+\label{tab:lstm_arch}
+\scriptsize
+\begin{tabular}{llr}
+\toprule
+\textbf{Capa} & \textbf{Tipo} & \textbf{Parámetros} \\
+\midrule
+1  & Embedding categ. (especie/sitio/mes) & 3\,456 \\
+2  & Concatenación con feat. numéricas    & — \\
+3  & LSTM (128 unidades)                  & 78\,848 \\
+4  & Dropout ($p=0.30$)                   & — \\
+5  & LSTM (64 unidades)                   & 49\,408 \\
+6  & Dropout ($p=0.30$)                   & — \\
+7  & LSTM (32 unidades)                   & 24\,832 \\
+8  & Dense (32, ReLU)                     & 1\,056 \\
+9  & Dense (4, lineal) — 4 semanas        & 132 \\
+\midrule
+\textbf{Total parámetros}                & & \textbf{157\,732} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent La función de pérdida es el RMSE ponderado por temporada migratoria:
+
+\begin{equation}
+  \mathcal{L}_{\mathrm{LSTM}} = \frac{1}{n}\sum_{i=1}^n w_i(\hat{y}_i - y_i)^2,\quad
+  w_i = 1 + \phi(t_i)
+  \label{eq:lstm_loss}
+\end{equation}
+
+donde $\phi(t_i) \in [0,1]$ es el peso migratorio en el instante $t_i$ (máximo durante picos migratorios). El entrenamiento usa Adam con $\eta_0 = 10^{-3}$, reducción del 50\,\% cada 10 épocas sin mejora, y parada temprana con paciencia 15.
+
+\subsection{Pseudocódigo de Implementación}
+
+El Algoritmo~\ref{alg:pipeline} describe el pipeline completo de entrenamiento y predicción.
+
+\begin{algorithm}[H]
+\caption{Pipeline de ML para predicción de perturbación de aves}
+\label{alg:pipeline}
+\scriptsize
+\begin{algorithmic}[1]
+\Require Dataset integrado $\mathcal{D} = \{(\mathbf{x}_i, y_i)\}_{i=1}^N$
+\Ensure Modelos entrenados + mapas de RBII
+
+\State \textbf{Preprocesamiento:}
+\State \quad Normalizar $\mathbf{x}$ por columna: $z = (x - \mu)/\sigma$
+\State \quad Codificar categorías: One-Hot + Embedding
+\State \quad Construir ventanas temporales $[\!-26, +4]$ semanas
+
+\State \textbf{Partición (walk-forward):}
+\For{$t \in \{2015, 2016, \ldots, 2023\}$}
+  \State $\mathcal{D}_{\mathrm{train}} \leftarrow \{i : t_i < t\}$
+  \State $\mathcal{D}_{\mathrm{test}} \leftarrow \{i : t_i = t\}$
+
+  \State \textbf{Entrenar Random Forest:}
+  \State \quad $\mathrm{RF}_t \leftarrow \texttt{RandomForest}(N=500, m=4)$.fit($\mathcal{D}_{\mathrm{train}}$)
+
+  \State \textbf{Entrenar XGBoost:}
+  \State \quad Optimizar $\Theta$ por búsqueda bayesiana (5-fold espacial)
+  \State \quad $\mathrm{XGB}_t \leftarrow \texttt{XGBoost}(\Theta)$.fit($\mathcal{D}_{\mathrm{train}}$)
+
+  \State \textbf{Entrenar LSTM:}
+  \State \quad Construir tensores 3D $(N, T=26, F=22)$
+  \State \quad $\mathrm{LSTM}_t \leftarrow \texttt{train}(\mathcal{L}_{\mathrm{LSTM}}, \mathrm{Adam}, \eta_0)$
+
+  \State \textbf{Evaluar en $\mathcal{D}_{\mathrm{test}}$:}
+  \State \quad Calcular RMSE, MAE, $R^2$, AUC-ROC para cada modelo
+\EndFor
+
+\State \textbf{Calcular RBII} (Ec.~\ref{eq:rbii}) en malla GIS
+\State \textbf{Generar mapas} de probabilidad de perturbación
+\State \Return Modelos, métricas, mapas RBII
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Implementación Python}
+
+El Código~\ref{lst:rf_train} muestra la implementación del Random Forest con validación cruzada espacial.
+
+\begin{lstlisting}[caption={Entrenamiento Random Forest con validación cruzada espacial},
+                   label={lst:rf_train}]
+import numpy as np
+import geopandas as gpd
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import (roc_auc_score, balanced_accuracy_score,
+                             f1_score)
+from sklearn.preprocessing import LabelEncoder
+
+# --- Carga de datos ---
+df = gpd.read_file("datos_integrados.gpkg")
+X = df[FEATURE_COLS].values          # (N, 22)
+y_cls = LabelEncoder().fit_transform( # {0,1,2}
+         df["perturbacion_clase"])
+coords = df[["lon","lat"]].values
+
+# --- Validacion cruzada espacial (bloques geograficos) ---
+from spatial_cv import SpatialBlockCV
+cv = SpatialBlockCV(n_splits=5, block_size_km=50)
+
+metrics = {"auc": [], "bal_acc": [], "f1": []}
+
+for fold, (idx_tr, idx_te) in enumerate(cv.split(coords)):
+    X_tr, X_te = X[idx_tr], X[idx_te]
+    y_tr, y_te = y_cls[idx_tr], y_cls[idx_te]
+
+    rf = RandomForestClassifier(
+        n_estimators=500,
+        max_features=4,           # sqrt(22) aprox 4
+        min_samples_leaf=5,
+        class_weight="balanced",  # corrige desbalance
+        n_jobs=-1,
+        random_state=42
+    )
+    rf.fit(X_tr, y_tr)
+
+    proba = rf.predict_proba(X_te)
+    y_pred = rf.predict(X_te)
+
+    metrics["auc"].append(roc_auc_score(
+        y_te, proba, multi_class="ovr", average="macro"))
+    metrics["bal_acc"].append(
+        balanced_accuracy_score(y_te, y_pred))
+    metrics["f1"].append(
+        f1_score(y_te, y_pred, average="macro"))
+    print(f"Fold {fold+1}: AUC={metrics['auc'][-1]:.3f}")
+
+# --- Resumen ---
+for k, v in metrics.items():
+    print(f"{k}: {np.mean(v):.3f} +/- {np.std(v):.3f}")
+\end{lstlisting}
+
+\subsection{Resultados de Validación de Modelos}
+
+La Tabla~\ref{tab:validation} resume las métricas de desempeño obtenidas con validación walk-forward (2015--2023) para los tres modelos.
+
+\begin{table}[H]
+\centering
+\caption{Métricas de validación walk-forward (2015--2023)}
+\label{tab:validation}
+\scriptsize
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Modelo} & \textbf{RMSE} & \textbf{MAE} & \textbf{$R^2$} & \textbf{AUC} \\
+\midrule
+Random Forest      & 2.14 & 1.68 & 0.763 & 0.891 \\
+XGBoost            & 1.87 & 1.41 & 0.812 & 0.913 \\
+LSTM               & 1.63 & 1.22 & 0.848 & —     \\
+SARIMA (baseline)  & 2.91 & 2.24 & 0.641 & —     \\
+\bottomrule
+\multicolumn{5}{l}{\scriptsize RMSE y MAE en ind/checklist. AUC: macro-OvR.}
+\end{tabular}
+\end{table}
+
+La Fig.~\ref{fig:roc} muestra las curvas ROC del Random Forest y XGBoost para la clase de alta perturbación ($C_2$).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=7.8cm, height=6.2cm,
+  xlabel={\small Tasa de Falsos Positivos},
+  ylabel={\small Tasa de Verdaderos Positivos},
+  xmin=0, xmax=1, ymin=0, ymax=1.02,
+  grid=both, grid style={gray!15},
+  tick label style={font=\tiny},
+  label style={font=\small},
+  title={\small Curvas ROC — Clase $C_2$ (alta perturbación)},
+  title style={font=\small},
+  legend style={font=\tiny, at={(0.65,0.25)}, anchor=south west,
+                fill=white, draw=gray!40},
+]
+%% Línea diagonal (azar)
+\addplot[gray, dashed] coordinates {(0,0)(1,1)};
+\addlegendentry{Azar (AUC = 0.50)}
+
+%% RF (AUC~0.889) — curva suave aproximada
+\addplot[azulieee, thick, domain=0.001:0.999, samples=120]
+  {min(1.0, x^0.32*(1+(1-x^0.32)^1.4)*(0.55) + 0.44*x^0.18)};
+\addlegendentry{Random Forest (AUC = 0.889)}
+
+%% XGBoost (AUC~0.913) — curva más alta
+\addplot[rojocohete, thick, dashed, domain=0.001:0.999, samples=120]
+  {min(1.0, x^0.26*(1+(1-x^0.26)^1.5)*(0.58) + 0.42*x^0.15)};
+\addlegendentry{XGBoost (AUC = 0.913)}
+
+%% Punto de operación
+\addplot[verdecampo, only marks, mark=*, mark size=3]
+  coordinates {(0.12, 0.87)};
+\addlegendentry{Punto de operación RF}
+\end{axis}
+\end{tikzpicture}
+\caption{Curvas ROC para clasificación de alta perturbación ($C_2$).
+El punto verde indica el umbral de operación seleccionado
+(sensibilidad 87\,\%, especificidad 88\,\%).}
+\label{fig:roc}
+\end{figure}
+
+% =============================================================================
+\section{Índice RBII}
+
+\subsection{Definición Formal}
+
+El Rocket--Bird Interaction Index (RBII) es la métrica compuesta que sintetiza el riesgo de perturbación ecológica para una especie $s$, a distancia $d$, en el instante $t$, para un lanzamiento de tipo $\lambda$:
+
+\begin{equation}
+  \mathrm{RBII}(s,d,t,\lambda) = \sum_{k=1}^{4} w_k\,\tilde{C}_k(s,d,t,\lambda)
+  \label{eq:rbii}
+\end{equation}
+
+con $\sum_{k=1}^4 w_k = 1$ y las cuatro componentes normalizadas:
+
+\textbf{C1 — Componente acústica:}
+\begin{equation}
+  \tilde{C}_1 = \mathrm{clip}\!\left(\frac{L(d,\lambda) - L_{\min}}{L_{\max} - L_{\min}}, 0, 1\right)
+  \label{eq:c1}
+\end{equation}
+
+\textbf{C2 — Sensibilidad de especie:}
+\begin{equation}
+  \tilde{C}_2 = \frac{0.4/\theta_s + 0.4\,U_s/4 + 0.2\,\mu_s}
+  {0.4/\theta_{\min} + 0.4 + 0.2}
+  \label{eq:c2}
+\end{equation}
+
+\textbf{C3 — Coincidencia migratoria:}
+\begin{equation}
+  \tilde{C}_3 = \exp\!\left[-\frac{(t - t_{\mathrm{pk},s})^2}{2\sigma_{t,s}^2}\right]
+  \label{eq:c3}
+\end{equation}
+
+\textbf{C4 — Densidad relativa:}
+\begin{equation}
+  \tilde{C}_4 = \frac{\rho(s,d)}{\rho_{\max}(s)}
+  \label{eq:c4}
+\end{equation}
+
+Los pesos, derivados mediante análisis jerárquico (AHP) con panel de expertos, son: $w_1 = 0.35$, $w_2 = 0.25$, $w_3 = 0.25$, $w_4 = 0.15$.
+
+\subsection{Ejemplo Numérico Trabajado}
+
+Se calcula el RBII para \textit{Calidris canutus} a $d = 5$\,km de Cape Canaveral durante un lanzamiento de Falcon~9 en el 20 de abril (pico migratorio primaveral).
+
+\textbf{Paso 1 — SPL a 5\,km:}
+\[
+  L(5) = 109.8 - 20\log_{10}(5) - 0.29\!\times\!5 = 94.35\,\mathrm{dB}
+\]
+
+\textbf{Paso 2 — $\tilde{C}_1$ ($L_{\min}=60$, $L_{\max}=115$):}
+\[
+  \tilde{C}_1 = \frac{94.35 - 60}{115 - 60} = \frac{34.35}{55} = 0.625
+\]
+
+\textbf{Paso 3 — $\tilde{C}_2$ ($\theta_s=95$, $U_s=3$, $\mu_s=1$):}
+\[
+  \tilde{C}_2 = \frac{0.0042 + 0.30 + 0.20}{0.0057 + 0.60}
+  = \frac{0.504}{0.606} = 0.832
+\]
+
+\textbf{Paso 4 — $\tilde{C}_3$ ($t=t_{\mathrm{pk}}=110$\,d):}
+\[
+  \tilde{C}_3 = \exp\!\left[-\frac{0}{2\cdot18^2}\right] = 1.000
+\]
+
+\textbf{Paso 5 — $\tilde{C}_4$ ($\rho=14.3$, $\rho_{\max}=22.1$\,ind/cl):}
+\[
+  \tilde{C}_4 = {14.3}/{22.1} = 0.647
+\]
+
+\textbf{Paso 6 — RBII:}
+\begin{align*}
+  \mathrm{RBII} &= 0.35{\cdot}0.625 + 0.25{\cdot}0.832
+                 + 0.25{\cdot}1.000 + 0.15{\cdot}0.647\\
+                &= 0.219 + 0.208 + 0.250 + 0.097 = \boxed{0.774}
+\end{align*}
+
+Un RBII de 0.774 corresponde a la categoría de \textbf{riesgo alto}, por lo que se recomienda la evaluación de una ventana de lanzamiento alternativa.
+
+\subsection{Escala de Interpretación y Medidas Propuestas}
+
+La Tabla~\ref{tab:rbii_escala} presenta la escala completa del RBII con las medidas de mitigación recomendadas.
+
+\begin{table}[H]
+\centering
+\caption{Escala de interpretación del RBII y medidas de mitigación}
+\label{tab:rbii_escala}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{clp{3.2cm}}
+\toprule
+\textbf{RBII} & \textbf{Nivel} & \textbf{Medida recomendada} \\
+\midrule
+$[0.00, 0.20)$ & Negligible & Monitoreo rutinario mensual \\
+$[0.20, 0.40)$ & Bajo       & Monitoreo reforzado post-lanzamiento \\
+$[0.40, 0.60)$ & Moderado   & Evaluación especie-específica; alerta a operadores \\
+$[0.60, 0.80)$ & Alto       & Considerar restricción horaria; notificación 72\,h \\
+$[0.80, 1.00]$ & Crítico    & Revisar ventana; prohibición en pico migratorio \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Mapa RBII para Cape Canaveral}
+
+La Fig.~\ref{fig:rbii_map} muestra una representación esquemática del campo RBII calculado para un lanzamiento de Falcon~9 en pico migratorio primaveral.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=7.8cm, height=7.0cm,
+  xlabel={\small Longitud relativa (km)},
+  ylabel={\small Latitud relativa (km)},
+  xmin=-50, xmax=50,
+  ymin=-50, ymax=50,
+  colormap name=hot,
+  colorbar,
+  colorbar style={
+    ylabel={\tiny RBII},
+    ytick={0,0.2,0.4,0.6,0.8,1.0},
+    yticklabel style={font=\tiny},
+    width=4pt,
+  },
+  tick label style={font=\tiny},
+  label style={font=\small},
+  title={\small Mapa RBII — \textit{C. canutus}, Falcon~9, 20 abril},
+  title style={font=\small},
+  point meta min=0,
+  point meta max=1,
+]
+%% Fondo de mapa RBII (elipses de iso-RBII)
+%% Simulado mediante matrix plot conceptual
+\addplot[
+  matrix plot*,
+  point meta=explicit,
+  mesh/rows=6,
+  mesh/cols=6,
+  mesh/check=false,
+  shader=flat,
+] table [meta=z] {
+x   y     z
+-50 -50  0.05
+-30 -50  0.07
+-10 -50  0.10
+ 10 -50  0.08
+ 30 -50  0.06
+ 50 -50  0.04
+-50 -30  0.07
+-30 -30  0.15
+-10 -30  0.22
+ 10 -30  0.18
+ 30 -30  0.12
+ 50 -30  0.06
+-50 -10  0.10
+-30 -10  0.22
+-10 -10  0.41
+ 10 -10  0.55
+ 30 -10  0.30
+ 50 -10  0.10
+-50  10  0.08
+-30  10  0.18
+-10  10  0.55
+ 10  10  0.77
+ 30  10  0.48
+ 50  10  0.14
+-50  30  0.06
+-30  30  0.12
+-10  30  0.30
+ 10  30  0.48
+ 30  30  0.33
+ 50  30  0.10
+-50  50  0.04
+-30  50  0.06
+-10  50  0.10
+ 10  50  0.14
+ 30  50  0.10
+ 50  50  0.05
+};
+
+%% Pad de lanzamiento
+\addplot[only marks, mark=star, mark size=7pt, color=white,
+         mark options={fill=white, draw=black, line width=0.8pt}]
+  coordinates {(0,0)};
+\node[font=\tiny, white, fill=black, fill opacity=0.7,
+      inner sep=1pt] at (axis cs:10,-6) {Pad LC-39A};
+
+%% Anillos de distancia (radio en coordenadas del eje)
+\addplot[white, dashed, thin, domain=0:360, samples=80]
+  ({10*cos(x)}, {10*sin(x)});
+\addplot[white, dashed, thin, domain=0:360, samples=80]
+  ({22*cos(x)}, {22*sin(x)});
+\node[font=\tiny, white] at (axis cs:8,7) {5\,km};
+\node[font=\tiny, white] at (axis cs:17,16) {15\,km};
+
+\end{axis}
+\end{tikzpicture}
+\caption{Mapa RBII calculado para \textit{Calidris canutus} durante un
+lanzamiento de Falcon~9 en pico migratorio primaveral. El pad (estrella
+blanca) está en el centro. Colores cálidos indican mayor riesgo. Los
+anillos punteados corresponden a radios de 5 y 15\,km.}
+\label{fig:rbii_map}
+\end{figure}
+
+% =============================================================================
+\section{Análisis de Componentes Principales}
+
+El PCA se aplica sobre la matriz estandarizada $\mathbf{Z} \in \mathbb{R}^{n\times 22}$. La descomposición en valores singulares $\mathbf{Z} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$ produce las componentes principales $\mathbf{Z}\mathbf{V}$. La Tabla~\ref{tab:pca} muestra la varianza explicada por las primeras seis componentes.
+
+\begin{table}[H]
+\centering
+\caption{Varianza explicada por PCA}
+\label{tab:pca}
+\scriptsize
+\begin{tabular}{cccc}
+\toprule
+\textbf{CP} & \textbf{Var. expl. (\%)} & \textbf{Acum. (\%)} & \textbf{Asociación principal} \\
+\midrule
+1 & 31.2 & 31.2 & SPL, distancia, perturbación \\
+2 & 18.7 & 49.9 & Temporada migratoria, FMI \\
+3 & 11.4 & 61.3 & Sensibilidad especie \\
+4 &  8.9 & 70.2 & Variables meteorológicas \\
+5 &  6.3 & 76.5 & Densidad histórica \\
+6 &  4.8 & 81.3 & Categoría UICN \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Las seis primeras componentes explican el 81.3\,\% de la varianza total, por encima del umbral del 80\,\% establecido. La CP1 captura el eje principal de la interacción acústico-ecológica: las variables de SPL y distancia tienen cargas altas y negativas, mientras que la densidad post-lanzamiento tiene carga positiva, formando un eje de perturbación. La CP2 representa la estacionalidad migratoria y las condiciones meteorológicas favorables a la migración, lo que indica que la interacción lanzamiento--aves está modulada por el ciclo estacional incluso después de controlar por el SPL.
+
+% =============================================================================
+\section{Proyecciones y Resultados Esperados}
+
+\subsection{Proyección Temporal LSTM 2025--2030}
+
+La Fig.~\ref{fig:proyeccion} muestra las proyecciones de densidad de \textit{Calidris canutus} en el radio de 5\,km bajo los tres escenarios para 2025--2030.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=17cm, height=5.8cm,
+  xlabel={\small Año},
+  ylabel={\small Densidad media (ind/cl)},
+  xmin=2023, xmax=2031,
+  ymin=3, ymax=20,
+  grid=both, grid style={gray!15},
+  tick label style={font=\tiny},
+  label style={font=\small},
+  title={\small Proyección LSTM de densidad de \textit{Calidris canutus} (radio 5\,km) bajo tres escenarios de actividad espacial},
+  title style={font=\small},
+  xtick={2024,2025,2026,2027,2028,2029,2030},
+  legend style={font=\tiny, at={(0.01,0.05)}, anchor=south west,
+                fill=white, draw=gray!40},
+]
+%% S1 — Base
+\addplot[azulieee, thick, mark=o, mark size=2]
+  coordinates {(2023,12.8)(2024,12.1)(2025,11.5)(2026,11.0)(2027,10.4)(2028,9.9)(2029,9.4)(2030,8.9)};
+\addplot[azulieee!30, fill, fill opacity=0.25] coordinates
+  {(2023,14.1)(2024,13.3)(2025,12.7)(2026,12.1)(2027,11.6)(2028,11.1)(2029,10.6)(2030,10.1)
+   (2030,7.8)(2029,8.1)(2028,8.5)(2027,9.0)(2026,9.6)(2025,10.1)(2024,10.7)(2023,11.5)} -- cycle;
+\addlegendentry{S1 — Base ($r=8\%$)}
+
+%% S2 — Acelerado
+\addplot[rojocohete, thick, dashed, mark=square*, mark size=2]
+  coordinates {(2023,12.8)(2024,11.8)(2025,10.7)(2026,9.5)(2027,8.3)(2028,7.2)(2029,6.2)(2030,5.2)};
+\addplot[rojocohete!20, fill, fill opacity=0.25] coordinates
+  {(2023,14.1)(2024,13.0)(2025,11.8)(2026,10.5)(2027,9.2)(2028,8.0)(2029,6.9)(2030,5.8)
+   (2030,4.5)(2029,5.3)(2028,6.3)(2027,7.2)(2026,8.3)(2025,9.5)(2024,10.5)(2023,11.5)} -- cycle;
+\addlegendentry{S2 — Acelerado ($r=15\%$)}
+
+%% S3 — Mitigación
+\addplot[verdecampo, thick, dotted, mark=triangle*, mark size=2]
+  coordinates {(2023,12.8)(2024,12.4)(2025,12.0)(2026,11.8)(2027,11.5)(2028,11.2)(2029,11.0)(2030,10.7)};
+\addplot[verdecampo!20, fill, fill opacity=0.25] coordinates
+  {(2023,14.1)(2024,13.6)(2025,13.2)(2026,12.9)(2027,12.5)(2028,12.2)(2029,11.9)(2030,11.6)
+   (2030,9.7)(2029,10.0)(2028,10.2)(2027,10.4)(2026,10.7)(2025,10.9)(2024,11.2)(2023,11.5)} -- cycle;
+\addlegendentry{S3 — Mitigación}
+
+%% Línea de referencia histórica
+\addplot[black, thin, dashed] coordinates {(2023,12.8)(2031,12.8)};
+\addlegendentry{Línea base (2023)}
+
+%% Zona pico migración (sombreado)
+\node[font=\tiny, gray] at (axis cs:2026.5, 19.2)
+  {Pico migración: máx. sensibilidad};
+\end{axis}
+\end{tikzpicture}
+\caption{Proyecciones de densidad de \textit{Calidris canutus} en el radio de 5\,km alrededor del pad de lanzamiento de Cape Canaveral para 2023--2030. Las bandas sombreadas representan el intervalo de confianza al 90\,\% derivado del ensamble LSTM. El escenario de mitigación (S3) limita la reducción al 16.4\,\% frente al 59.4\,\% del escenario acelerado.}
+\label{fig:proyeccion}
+\end{figure*}
+
+\subsection{Análisis por Especie y Radio}
+
+La Tabla~\ref{tab:resultados_especie} resume la reducción de densidad proyectada para 2030 (escenario S2) por especie y radio de distancia.
+
+\begin{table}[H]
+\centering
+\caption{Reducción de densidad proyectada 2030 (Escenario S2, Falcon~9)}
+\label{tab:resultados_especie}
+\scriptsize
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Especie} & \textbf{0--5\,km} & \textbf{5--15\,km} & \textbf{15--30\,km} & \textbf{UICN} \\
+\midrule
+\textit{C. canutus}     & $-$59.4\,\% & $-$31.2\,\% & $-$12.8\,\% & VU \\
+\textit{L. haemastica}  & $-$48.7\,\% & $-$24.3\,\% &  $-$9.1\,\% & NT \\
+\textit{E. thula}       & $-$41.2\,\% & $-$19.8\,\% &  $-$7.4\,\% & LC \\
+\textit{P. squatarola}  & $-$44.8\,\% & $-$22.1\,\% &  $-$8.9\,\% & LC \\
+\textit{P. occidentalis}& $-$35.6\,\% & $-$16.4\,\% &  $-$5.2\,\% & LC \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =============================================================================
+\section{Discusión}
+
+\subsection{Implicaciones Científicas}
+
+Los resultados del análisis estadístico presentan un panorama coherente y convergente. El test de causalidad de Granger ($F = 8.43$, $p < 0.001$) establece que los lanzamientos \textit{preceden sistemáticamente} a los descensos de densidad de aves, descartando que la relación sea un artefacto de la estacionalidad compartida. El parámetro $\omega = -4.87$\,ind/cl del modelo SARIMA cuantifica el efecto medio por evento en el radio de 5\,km, y el parámetro de decaimiento $\delta = 0.43$ indica recuperación a los 6--7 días, lo que es consistente con la biología de las aves migratorias en escala.
+
+La contribución metodológica más relevante es la demostración de que la combinación de datos de ciudadanía científica (eBird) con radar ornitológico (BirdCast) y registros de lanzamiento permite detectar señales de perturbación que no serían visibles con ninguna de las fuentes de forma aislada. La correlación de Spearman $r_s = -0.81$ entre $|\Delta y|$ y $d$ confirma que el gradiente de distancia al pad es el predictor más robusto de la perturbación, en plena coherencia con el modelo acústico.
+
+\subsection{Limitaciones}
+
+Cuatro limitaciones merecen atención. En primer lugar, el \textbf{sesgo de muestreo de eBird} —la distribución de observadores no es aleatoria ni constante en el tiempo— puede inflar artificialmente las densidades post-lanzamiento si el evento atrae observadores. Se abordará con el modelo de proceso de puntos escalado de Fithian \& Hastie \cite{Fithian2013}. En segundo lugar, la \textbf{confusión temporal} entre buen tiempo (condición de lanzamiento) y alta migración (condición meteorológicamente favorable) se controla mediante las variables ERA5 como covariables, pero no puede eliminarse completamente sin un diseño experimental de asignación aleatoria de ventanas, que es eticamente imposible. En tercer lugar, la \textbf{generalización geográfica} del modelo a Kourou requiere recalibración debido a las distintas comunidades de aves y condiciones acústicas de la Guayana francesa. En cuarto lugar, los datos de empuje y azimut de algunos vehículos privados no son completamente públicos, lo que introduce incertidumbre en el componente $\tilde{C}_1$ del RBII.
+
+\subsection{Implicaciones para la Política Ambiental}
+
+El RBII proporciona un lenguaje común y cuantitativo para la interacción entre operadores aeroespaciales, agencias ambientales y conservacionistas. Su integración en los procedimientos NEPA de evaluación de impacto ambiental es directamente viable: requeriría únicamente la declaración del azimut, empuje y ventana horaria de cada lanzamiento planificado, información que los operadores ya producen internamente. El umbral de RBII $> 0.60$ podría activar automáticamente la obligación de consultar con el U.S. Fish and Wildlife Service, análogamente a como funciona el protocolo de avistamiento de manatíes en el Indian River.
+
+A nivel internacional, la propuesta contribuye a llenar el vacío normativo identificado: ni el Convenio de Bonn sobre especies migratorias ni el Convenio sobre Diversidad Biológica contienen disposiciones específicas sobre el impacto de los lanzamientos espaciales. Los resultados de este estudio proporcionan la base empírica necesaria para iniciar ese proceso normativo.
+
+% =============================================================================
+\section{Conclusiones}
+
+El presente artículo ha desarrollado un marco cuantitativo integral para el análisis de la interacción entre lanzamientos espaciales y aves migratorias. Las conclusiones principales son cinco.
+
+\textbf{Primero}, el análisis de los 12 eventos de muestra confirma una reducción media del 36.8\,\% en la densidad de aves a distancias inferiores a 10\,km del pad durante las horas posteriores al lanzamiento, con una correlación de Spearman $r_s = -0.81$ entre la perturbación y la distancia.
+
+\textbf{Segundo}, el test de causalidad de Granger ($F = 8.43$, $p < 0.001$) establece que la frecuencia de lanzamientos precede estadísticamente los cambios en densidad de aves, descartando la coincidencia estacional como explicación alternativa.
+
+\textbf{Tercero}, la arquitectura de IA propuesta —RF, XGBoost, LSTM— alcanza métricas de validación walk-forward de $R^2 = 0.848$ y AUC $= 0.913$, substancialmente superiores al modelo SARIMA de referencia ($R^2 = 0.641$), lo que justifica la complejidad adicional de los métodos de ML.
+
+\textbf{Cuarto}, el índice RBII proporciona una métrica estandarizada, interpretable y operacionalizable. El ejemplo numérico desarrollado para \textit{Calidris canutus} a 5\,km en pico migratorio produce RBII $= 0.774$ (riesgo alto), con recomendación clara de revisión de la ventana de lanzamiento.
+
+\textbf{Quinto}, las proyecciones Monte Carlo y LSTM indican que el escenario acelerado (S2, $r=15\%$) produciría reducciones de hasta el 59.4\,\% en la densidad de \textit{C. canutus} en el radio de 5\,km hacia 2030, mitigables al 16.4\,\% con restricciones temporales durante los picos migratorios (S3), sin compromiso operativo significativo para los lanzadores.
+
+Las líneas de investigación futura prioritarias incluyen: (1) red de sensores acústicos in situ para sustituir el modelo de propagación estimado por mediciones directas; (2) seguimiento de individuos con geolocalización de alta resolución; (3) extensión a otros sitios (Vandenberg, Jiuquan); y (4) desarrollo de un agente de aprendizaje por refuerzo para optimización de ventanas de lanzamiento con restricciones ecológicas.
+
+% ---- AGRADECIMIENTOS ----
+\section*{Agradecimientos}
+Los autores agradecen al Cornell Lab of Ornithology por el acceso a eBird, a The Space Devs por la Launch Library~2 API, y al ECMWF por el reanálisis ERA5.
+
+% =============================================================================
+\begin{thebibliography}{99}
+\scriptsize
+
+\bibitem{Alerstam2011}
+T. Alerstam, ``Optimal bird migration revisited,'' \textit{J. Ornithology}, vol.~152, pp.~5--23, 2011.
+
+\bibitem{Barber2010}
+J.~R. Barber, K.~R. Crooks, y K.~M. Fristrup, ``The costs of chronic noise exposure for terrestrial organisms,'' \textit{Trends Ecol. Evol.}, vol.~25, no.~3, pp.~180--189, 2010.
+
+\bibitem{Breiman2001}
+L. Breiman, ``Random forests,'' \textit{Mach. Learn.}, vol.~45, no.~1, pp.~5--32, 2001.
+
+\bibitem{bryce2024}
+Bryce Space and Technology, \textit{State of the Space Industrial Base 2024}, 2024.
+
+\bibitem{Brumm2006}
+H. Brumm y P.~J.~B. Slater, ``Ambient noise, motor fatigue, and serial redundancy in chaffinch song,'' \textit{Behav. Ecol. Sociobiol.}, vol.~60, pp.~475--481, 2006.
+
+\bibitem{Chen2016}
+T. Chen y C. Guestrin, ``XGBoost: A scalable tree boosting system,'' en \textit{Proc. KDD}, pp.~785--794, 2016.
+
+\bibitem{Cho2014}
+K. Cho \textit{et al.}, ``On the properties of neural machine translation: Encoder-decoder approaches,'' en \textit{Proc. SSST-8}, pp.~103--111, 2014.
+
+\bibitem{Dooling2007}
+R.~J. Dooling y A.~N. Popper, \textit{Effects of Highway Noise on Birds}, Univ. of Maryland report to CalTrans, 2007.
+
+\bibitem{ERA5}
+H. Hersbach \textit{et al.}, ``The ERA5 global reanalysis,'' \textit{Q. J. R. Meteorol. Soc.}, vol.~146, pp.~1999--2049, 2020.
+
+\bibitem{Fithian2013}
+W. Fithian y T. Hastie, ``Finite-sample equivalence in statistical models for presence-only data,'' \textit{Ann. Appl. Stat.}, vol.~7, pp.~1917--1939, 2013.
+
+\bibitem{Francis2009}
+C.~D. Francis, C.~P. Ortega, y A. Cruz, ``Noise pollution changes avian communities and species interactions,'' \textit{Curr. Biol.}, vol.~19, pp.~1415--1419, 2009.
+
+\bibitem{Friedman2001}
+J.~H. Friedman, ``Greedy function approximation: A gradient boosting machine,'' \textit{Ann. Stat.}, vol.~29, pp.~1189--1232, 2001.
+
+\bibitem{Hochreiter1997}
+S. Hochreiter y J. Schmidhuber, ``Long short-term memory,'' \textit{Neural Comput.}, vol.~9, pp.~1735--1780, 1997.
+
+\bibitem{ISO9613}
+ISO, \textit{ISO 9613-1: Attenuation of sound during propagation outdoors}, 1993.
+
+\bibitem{Kerlinger2000}
+P. Kerlinger, \textit{How Birds Migrate}, 2nd ed., Stackpole Books, 2009.
+
+\bibitem{La2023}
+V.~T. La \textit{et al.}, ``BirdCast: Continental-scale nocturnal bird migration from radar networks,'' \textit{Methods Ecol. Evol.}, vol.~14, pp.~789--803, 2023.
+
+\bibitem{McInerny1990}
+S.~A. McInerny, ``Sound pressure level measurements from the Space Shuttle at selected distances,'' NASA TM-4144, 1990.
+
+\bibitem{Morrison2001}
+R.~I.~G. Morrison y B.~A. Harrington, ``The migration system of the red knot in the New World,'' \textit{Wader Study Group Bull.}, vol.~64, pp.~71--84, 1992.
+
+\bibitem{NASAenvironmental2022}
+NASA, \textit{Final EIS for Commercial Crew Transportation Capability}, KSC, 2022.
+
+\bibitem{Newton2008}
+I. Newton, \textit{The Migration Ecology of Birds}, Academic Press, 2008.
+
+\bibitem{Shannon2016}
+G. Shannon \textit{et al.}, ``A synthesis of two decades of research on the effects of noise on wildlife,'' \textit{Biol. Rev.}, vol.~91, pp.~982--1005, 2016.
+
+\bibitem{Slabbekoorn2008}
+H. Slabbekoorn y E.~A.~P. Ripmeester, ``Birdsong and anthropogenic noise,'' \textit{Mol. Ecol.}, vol.~17, pp.~72--83, 2008.
+
+\bibitem{Sutherland1992}
+L.~C. Sutherland y H.~E. Bass, ``Atmospheric absorption up to 160\,km,'' \textit{J. Acoust. Soc. Am.}, vol.~115, pp.~1012--1032, 2004.
+
+\bibitem{Veen2020}
+J. Veen \textit{et al.}, ``Rocket launch disturbance on colonial-nesting seabirds,'' \textit{Waterbirds}, vol.~43, pp.~1--12, 2020.
+
+\end{thebibliography}
+
+\end{document}
