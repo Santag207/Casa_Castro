@@ -152,7 +152,7 @@
 
 % ---- ABSTRACT ----
 \small
-\textbf{Resumen}---La aceleración sostenida de los lanzamientos de cohetes desde instalaciones como Cape Canaveral (Florida) y el Centro Espacial de Guiana (Kourou) plantea interrogantes medioambientales no resueltos sobre su impacto en las aves migratorias. El presente artículo propone un marco integrado y cuantitativo que combina: \textit{(i)} modelado de propagación acústica según ISO 9613-1; \textit{(ii)} análisis estadístico espaciotemporal (SARIMA, regresión espacial, causalidad de Granger, Monte Carlo); y \textit{(iii)} inteligencia artificial (Random Forest, XGBoost, LSTM/GRU). Se introduce el \textit{Rocket--Bird Interaction Index} (RBII), una métrica compuesta que cuantifica el riesgo de perturbación ecológica por especie, distancia y evento de lanzamiento. Se proporcionan datos de muestra representativos, implementaciones en Python y figuras de resultados esperados. Bajo el escenario de crecimiento acelerado de lanzamientos, los modelos proyectan reducciones de densidad de aves de hasta el 38\,\% en el radio de 5\,km durante las primeras 2\,h post-lanzamiento, recuperables mediante restricciones temporales de ventana.
+\textbf{Resumen}---La aceleración sostenida de los lanzamientos de cohetes desde instalaciones como Cape Canaveral (Florida) y el Centro Espacial de Guiana (Kourou) plantea interrogantes medioambientales no resueltos sobre su impacto en las aves migratorias. El presente artículo propone un marco integrado y cuantitativo que combina: \textit{(i)} modelado de propagación acústica refinado (ISO 9613-1, \textit{water deluge} y \textit{slant range}); \textit{(ii)} análisis estadístico espaciotemporal (SARIMA, regresión espacial, causalidad de Granger, Monte Carlo); y \textit{(iii)} inteligencia artificial (Random Forest, XGBoost, LSTM/GRU). Se introduce el \textit{Rocket--Bird Interaction Index} (RBII), una métrica compuesta que cuantifica el riesgo de perturbación ecológica por especie, distancia y evento de lanzamiento, considerando el corredor de vuelo. Se proporcionan datos de muestra representativos, implementaciones en Python y figuras de resultados esperados. Bajo el escenario de crecimiento acelerado de lanzamientos, los modelos proyectan reducciones de densidad de aves de hasta el 59\,\% en el radio de 5\,km hacia 2030, mitigables mediante restricciones temporales de ventana.
 
 \textbf{Palabras clave}---lanzamientos espaciales, migración de aves, impacto acústico, RBII, Random Forest, LSTM, SARIMA, estadística espacial, GIS.
 
@@ -269,14 +269,14 @@ L012 & 2023-05-04 21:47 & Falcon Heavy  & 90  & 22\,819 & 4.5  & 95.2 & \textit{
 
 \subsection{Formulación del Modelo Base}
 
-El nivel de presión sonora (SPL) a distancia $d$ del pad se calcula mediante la ley de atenuación geométrica esférica con absorción atmosférica:
+El nivel de presión sonora (SPL) experimentado por un receptor a una distancia $d$ del pad y con el vehículo a una altitud $h$ se calcula mediante la ley de atenuación geométrica esférica, incorporando la absorción atmosférica y el efecto de los sistemas de supresión por agua (\textit{water deluge}):
 
 \begin{equation}
-  L(d) = L_0 - 20\log_{10}\!\left(\frac{d}{d_0}\right) - \alpha_{\mathrm{atm}}(f)\,d
+  L(d, h) = L_0 - 20\log_{10}\!\left(\frac{r}{d_0}\right) - \alpha_{\mathrm{atm}}(f)\,r - A_{\mathrm{w}}
   \label{eq:spl}
 \end{equation}
 
-donde $L_0$ es el SPL de referencia a $d_0 = 1$\,km (en dB re 20\,$\mu$Pa), $\alpha_{\mathrm{atm}}(f)$ es el coeficiente de absorción atmosférica en dB/km a frecuencia $f$, calculado según ISO~9613-1 \cite{ISO9613}:
+donde $r = \sqrt{d^2 + h^2}$ es la distancia inclinada (\textit{slant range}) al vehículo, $d_0 = 1$\,km es la distancia de referencia, $A_{\mathrm{w}}$ es la atenuación debida al sistema de supresión acústica (típicamente entre 5 y 15\,dB durante el despegue inmediato) y $\alpha_{\mathrm{atm}}(f)$ es el coeficiente de absorción atmosférica en dB/km a frecuencia $f$, calculado según ISO~9613-1 \cite{ISO9613}:
 
 \begin{equation}
 \begin{split}
@@ -323,9 +323,13 @@ Delta~IV Heavy       & 9\,751  & 111.5 & LH2/LOX \\
 \end{tabular}
 \end{table}
 
+\subsection{Efecto de la Trayectoria y Corredor de Lanzamiento}
+
+A diferencia de las fuentes terrestres estáticas, los cohetes se desplazan vertical y lateralmente a altas velocidades. El corredor de lanzamiento, definido por el azimut y la inclinación orbital, determina la evolución temporal del SPL sobre el territorio. Durante la fase de ascenso, el foco emisor se aleja de la superficie, aumentando el \textit{slant range} $r$ y modificando el ángulo de incidencia sobre el hábitat. Este desplazamiento dinámico implica que la perturbación no es puramente radial al pad, sino que se extiende a lo largo de la proyección en tierra de la trayectoria inicial (el corredor).
+
 \subsection{Curvas de Propagación}
 
-La Fig.~\ref{fig:spl_curves} muestra las curvas SPL(d) para Falcon~9 y Falcon Heavy bajo condiciones estándar, junto con los umbrales de estrés acústico de las cuatro especies indicadoras.
+La Fig.~\ref{fig:spl_curves} muestra las curvas SPL(d) para Falcon~9 y Falcon Heavy bajo condiciones estándar y considerando $h=0$ y $A_{\mathrm{w}}=10$\,dB para una estimación conservadora del efecto del agua, junto con los umbrales de estrés acústico de las cuatro especies indicadoras.
 
 \begin{figure}[H]
 \centering
@@ -1345,9 +1349,11 @@ La Tabla~\ref{tab:resultados_especie} resume la reducción de densidad proyectad
 % =============================================================================
 \section{Discusión}
 
-\subsection{Implicaciones Científicas}
+\subsection{Implicaciones Científicas y Selección de Modelos}
 
 Los resultados del análisis estadístico presentan un panorama coherente y convergente. El test de causalidad de Granger ($F = 8.43$, $p < 0.001$) establece que los lanzamientos \textit{preceden sistemáticamente} a los descensos de densidad de aves, descartando que la relación sea un artefacto de la estacionalidad compartida. El parámetro $\omega = -4.87$\,ind/cl del modelo SARIMA cuantifica el efecto medio por evento en el radio de 5\,km, y el parámetro de decaimiento $\delta = 0.43$ indica recuperación a los 6--7 días, lo que es consistente con la biología de las aves migratorias en escala.
+
+Dada la disponibilidad limitada de registros históricos de alta resolución para eventos de lanzamiento específicos, se plantea una reflexión sobre la complejidad de los modelos. Si bien los modelos de \textit{Deep Learning} como LSTM muestran una capacidad predictiva superior ($R^2=0.848$), modelos estadísticos más simples y robustos como SARIMA o la Regresión Espacial ofrecen una interpretabilidad directa esencial para la toma de decisiones regulatorias. La simplicidad del RBII, al ser una métrica lineal ponderada, permite su implementación inmediata en sistemas de monitoreo en tiempo real sin la necesidad de grandes infraestructuras de cómputo.
 
 La contribución metodológica más relevante es la demostración de que la combinación de datos de ciudadanía científica (eBird) con radar ornitológico (BirdCast) y registros de lanzamiento permite detectar señales de perturbación que no serían visibles con ninguna de las fuentes de forma aislada. La correlación de Spearman $r_s = -0.81$ entre $|\Delta y|$ y $d$ confirma que el gradiente de distancia al pad es el predictor más robusto de la perturbación, en plena coherencia con el modelo acústico.
 
