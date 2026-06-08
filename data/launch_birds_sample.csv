@@ -1,0 +1,13 @@
+ID,Fecha_UTC,Vehiculo,Azimut_deg,Empuje_kN,Dist_obs_km,SPL_est_dB,Especie,Dens_pre_ind_cl,Dens_post_ind_cl
+L001,2018-02-06 20:45,Falcon Heavy,90,22819,3.2,98.7,Calidris canutus,14.3,8.1
+L002,2018-02-06 20:45,Falcon Heavy,90,22819,8.7,88.2,Limosa haemastica,9.6,6.4
+L003,2019-04-11 22:35,Falcon 9,45,7607,5.1,92.0,Egretta thula,22.1,15.3
+L004,2019-04-11 22:35,Falcon 9,45,7607,12.4,82.6,Calidris canutus,11.8,9.2
+L005,2020-05-30 19:22,Falcon 9 (CC),51,7607,4.0,94.8,Pluvialis squatarola,7.4,4.1
+L006,2020-11-15 00:27,Falcon 9,51,7607,6.8,89.9,Egretta thula,18.9,13.7
+L007,2021-03-04 08:24,Falcon 9,90,7607,2.5,101.3,Calidris canutus,16.2,7.6
+L008,2021-09-16 00:02,Falcon 9,45,7607,9.3,87.4,Limosa haemastica,8.3,6.0
+L009,2022-04-27 17:27,Falcon 9,57,7607,15.6,78.1,Pluvialis squatarola,5.9,5.1
+L010,2022-10-05 16:00,Atlas V 541,93,8345,7.2,90.3,Egretta thula,20.4,14.8
+L011,2023-01-15 14:32,Falcon 9,90,7607,20.0,74.9,Calidris canutus,12.7,11.8
+L012,2023-05-04 21:47,Falcon Heavy,90,22819,4.5,95.2,Limosa haemastica,10.1,5.3
